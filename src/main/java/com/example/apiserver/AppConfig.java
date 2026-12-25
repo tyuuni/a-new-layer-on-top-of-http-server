@@ -12,6 +12,7 @@ import com.example.apiserver.store.TokenStore;
 import com.example.apiserver.tracing.RedisSpanCustomizer;
 import com.mchange.v2.c3p0.ComboPooledDataSource;
 import io.javalin.Javalin;
+import io.javalin.core.LoomUtil;
 import io.lettuce.core.RedisClient;
 import io.lettuce.core.RedisURI;
 import io.lettuce.core.api.StatefulRedisConnection;
@@ -59,6 +60,8 @@ public class AppConfig implements ApplicationContextAware {
 
     @Bean
     public Javalin webapp() {
+        // Javalin 4.1.1 在 Java 21 下会调用已移除的 Loom 预览 API，改用普通线程池。
+        LoomUtil.useLoomThreadPool = false;
         final var app = Javalin.create(javalinConfig -> {
             javalinConfig.prefer405over404 = true;
         });
